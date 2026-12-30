@@ -414,7 +414,7 @@ function drawString(s, t, pulling) {
 }
 function drawPanel(t) {
   const w = 402, h = 236, x = VW - w, y = VH - h; g.save();
-  g.fillStyle = '#000'; g.fillRect(x, y, w, h);      // solid: people behind it must not show g.strokeStyle = 'rgba(235,240,240,.8)'; g.lineWidth = 1.5; g.strokeRect(x, y, w - 1, h - 1);
+  g.fillStyle = '#000'; g.fillRect(x, y, w, h);      /* solid: people behind it must not show */ g.strokeStyle = 'rgba(235,240,240,.8)'; g.lineWidth = 1.5; g.strokeRect(x, y, w - 1, h - 1);
   g.beginPath(); g.moveTo(x, y + 23); g.lineTo(x + w, y + 23); g.stroke();
   g.font = '12.5px Menlo,monospace'; g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillStyle = '#fff'; g.fillText('live tracking', x + 10, y + 12);
   g.textAlign = 'right'; g.fillStyle = '#7ddf7a'; g.fillText(`${Math.round(S.fps)} fps  ${Math.round(S.ms)} ms`, x + w - 10, y + 12);
