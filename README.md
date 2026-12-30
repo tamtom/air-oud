@@ -12,11 +12,18 @@ Pull glowing strings in the air with your hands and play them with your finger. 
 2. **Play it.** Push it with the tip of your index finger. It bends, then sounds when it slips off.
 3. **Change the note.** Pinch one end and move it while you play with the other hand. A shorter string is higher.
 
-No camera? Choose **Play with the mouse**.
+4. **Change the sound.** Hold your finger on the round **Sound** button in the picture, then hold it on an instrument. It is chosen after one second, so a shaking hand does not pick the wrong one.
+5. **Record.** Hold your finger on the round **Record** button, or press Space.
+
+**On a phone:** stand it up with the screen facing you and use your hands, or choose **Play on the screen**: swipe to play, move two fingers apart to make a string, drag an end to change the note, tap the round badge to change the sound.
+
+**No camera on the computer?** Choose **Play with the mouse**.
 
 ## What is inside
 
-- An oud-like sound, made in the browser. No audio samples.
+- Eight instruments: oud, qanun, guitar, harp, piano, marimba, ney, synth. Every string can have its own. All made in the browser, no audio samples.
+- Three beats: maqsum, samai, pop.
+- English and Arabic.
 - Four scales: nahawand, hijaz, and two five-note scales.
 - *Lamma Bada Yatathanna*, a traditional song: each touch plays the next note.
 - Video recording with sound: vertical 9:16 for Reels, TikTok and Shorts, or wide 16:9.
@@ -24,9 +31,10 @@ No camera? Choose **Play with the mouse**.
 | Key | |
 |---|---|
 | Space | Record / stop |
-| C | Clear everything |
+| 1 – 8 | Instrument |
+| C | Remove all strings |
 | Z | Remove the last string |
-| B | Drums on / off (Lamma Bada only) |
+| B | Next beat |
 | P | Hear Lamma Bada |
 
 ## Privacy
@@ -47,7 +55,7 @@ python3 -m http.server 8000
 
 Open http://localhost:8000. Everything is in `index.html`: no build, no packages to install. The settings are in `CFG` at the top of the script, and they also work in the address: `?mode=tune&tuneAt=1&scale=hijaz`.
 
-It works best in Chrome or Edge on a computer. Bluetooth headphones play the sound late, so use speakers or a cable.
+For playing with your hands, a computer with Chrome or Edge works best. Bluetooth headphones play the sound late, so use speakers or a cable.
 
 ## Credits
 
