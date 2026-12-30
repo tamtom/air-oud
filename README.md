@@ -12,7 +12,7 @@ Pull glowing strings in the air with your hands and play them with your finger. 
 2. **Play it.** Push it with the tip of your index finger. It bends, then sounds when it slips off.
 3. **Change the note.** Pinch one end and move it while you play with the other hand. A shorter string is higher.
 
-4. **Change the sound.** Hold your finger on the round **Sound** button in the picture, then hold it on an instrument. It is chosen after one second, so a shaking hand does not pick the wrong one.
+4. **Change the sound.** Hold your finger on the round **Sound** button in the picture, then hold it on an instrument. It is chosen after one second, so a shaking hand does not pick the wrong one. You can also click or tap the button, or a string, to choose its sound.
 5. **Record.** Hold your finger on the round **Record** button, or press Space.
 
 **On a phone:** stand it up with the screen facing you and use your hands, or choose **Play on the screen**: swipe to play, move two fingers apart to make a string, drag an end to change the note, tap the round badge to change the sound.

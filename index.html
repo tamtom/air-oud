@@ -570,7 +570,7 @@ function airPlace() {
   const by = v.y0 + (tallV ? 262 : 160);
   return { btns: [{ id: 'sound', x: v.x0 + 74, y: by, r: 46 }, { id: 'rec', x: v.x1 - 74, y: by, r: 46 }], list: [...list, { id: 'close', w: 150, h: 76, x: v.x1 - side - 75, y: top - 58 }], title: { x: v.x0 + side, y: top - 58 } };
 }
-function airOpen(id, p) { Object.assign(AIR, { open: true, hand: id, p: { ...p }, from: { ...p }, armed: false, focus: -1, ring: 0, lost: 0, idle: 0, chosen: null }); S.pull = null; for (const h of S.hands) { h.hold = null; h.on = new Map(); } for (const s of S.strings) s.bend = null; $('#top').hidden = true; }
+function airOpen(id, p) { sheet(null); Object.assign(AIR, { open: true, hand: id, p: { ...p }, from: { ...p }, armed: false, focus: -1, ring: 0, lost: 0, idle: 0, chosen: null }); S.pull = null; for (const h of S.hands) { h.hold = null; h.on = new Map(); } for (const s of S.strings) s.bend = null; $('#top').hidden = true; }
 function airClose(t) { AIR.open = false; $('#top').hidden = !!rec; AIR.btn = 0; AIR.until = t + 0.6; }
 function airUpdate(hands, t) {
   const dt = Math.min(0.1, Math.max(0, t - AIR.t)); AIR.t = t; const P = airPlace();
@@ -783,12 +783,20 @@ const near = (p, r) => { let best = r, hit = null; for (const s of S.strings) fo
 const onTag = p => S.strings.findLast(s => { const q = tagAt(s); return Math.hypot(q.x - p.x, q.y - p.y) < px(24); });
 const finger = (p, t, on) => ({ pts: Array(21).fill(p), t, ft: t, on: on ?? new Map() });
 function stroke(f, p, t) { const n = finger(p, t, f.h?.on); if (f.h) { f.h.t = Math.max(f.h.t, t - .05); f.h.ft = f.h.t; const c = S.played.length; touch(f.h, n, t); if (S.played.length > c || n.on.size) f.played = true; } f.h = n; }
-view.onpointerdown = e => { if (!S.mouse || e.button) return; e.preventDefault(); if (document.querySelector('.sheet:not([hidden])')) { sheet(null); return; }
+/* With the camera on, everything in the picture also works with the mouse or a touch: the two round buttons, the big tiles, and the strings. */
+function under(p) {                               // what is at this place, and what a press on it does
+  const P = airPlace();
+  if (AIR.open) { const i = P.list.findIndex(s => Math.abs(p.x - s.x) < s.w / 2 && Math.abs(p.y - s.y) < s.h / 2), id = P.list[i]?.id; if (AIR.chosen) return null;
+    return !id || id === 'close' ? () => airClose(now()) : () => { AIR.focus = i; AIR.chosen = { id, t: now() }; setInst(id, S.strings.at(-1)); setTimeout(() => { if (AIR.open) airClose(now()); }, 450); }; }
+  const b = P.btns.find(b => Math.hypot(p.x - b.x, p.y - b.y) < Math.max(b.r + 14, px(26))); if (b) return b.id === 'rec' ? toggleRec : () => openPick();
+  const s = S.strings.map(s => ({ s, d: Math.abs(side(s, p)), at: place(s, p) })).filter(o => o.at > 0 && o.at < 1 && o.d < px(22)).sort((a, b) => a.d - b.d)[0]; return s ? () => openPick(s.s) : null;
+}
+view.onpointerdown = e => { if (e.button) return; if (!S.mouse) { if (!landmarker || counting) return; e.preventDefault(); if (document.querySelector('.sheet:not([hidden])')) sheet(null); else under(spot(e))?.(); return; } e.preventDefault(); if (document.querySelector('.sheet:not([hidden])')) { sheet(null); return; }
   const p = spot(e), t = now(), touchIn = e.pointerType !== 'mouse', f = { p0: p, p, t0: t, touchIn, h: finger(p, t), tag: onTag(p), hold: null }; view.setPointerCapture(e.pointerId);
   if (!f.tag) f.hold = near(p, px(touchIn ? 30 : 18)); hover = null; F.set(e.pointerId, f);
   const other = [...F.values()].find(o => o !== f && o.touchIn && !o.hold && !o.tag && !o.played && !o.pair && t - o.t0 < .35);
   if (touchIn && !f.hold && !f.tag && other) pairing = { a: other, b: f, d0: Math.hypot(other.p.x - p.x, other.p.y - p.y) }, f.pair = other.pair = true; };
-view.onpointermove = e => { if (!S.mouse) return; const p = spot(e), t = now(), f = F.get(e.pointerId);
+view.onpointermove = e => { if (!S.mouse) { view.style.cursor = landmarker && e.pointerType === 'mouse' && under(spot(e)) ? 'pointer' : ''; return; } const p = spot(e), t = now(), f = F.get(e.pointerId);
   if (!f) { if (e.pointerType === 'mouse') { hover ??= {}; stroke(hover, p, t); } return; } f.p = p;
   if (f.tag) { if (Math.hypot(p.x - f.p0.x, p.y - f.p0.y) > px(14)) f.tag = null; return; }
   if (f.hold) { const { s, end } = f.hold; if (Math.hypot(p.x - f.p0.x, p.y - f.p0.y) < px(5) && !f.moved) return; if (!f.moved) { f.moved = true; flick(s, .5, 0, 1400); } if (s.voice) s.last = Math.max(s.last, t - .1); s.power = Math.max(.35, s.power || 0); moveEnd(s, end, p, t); DID.move = true; return; }
