@@ -26,7 +26,7 @@ Pull glowing strings in the air with your hands and play them with your finger. 
 - English and Arabic.
 - Four scales: nahawand, hijaz, and two five-note scales.
 - *Lamma Bada Yatathanna*, a traditional song: each touch plays the next note.
-- Video recording with sound: vertical 9:16 for Reels, TikTok and Shorts, or wide 16:9.
+- Video recording with sound: vertical 9:16 for Reels, TikTok and Shorts, or wide 16:9. Every video has a small credit: *@omartamimi.ai*.
 
 | Key | |
 |---|---|

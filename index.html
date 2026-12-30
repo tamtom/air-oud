@@ -641,10 +641,17 @@ function visible() { if (!VIS) { const f = fit(); VIS = { x0: Math.max(0, (f.b.l
 const spot = e => { const f = fit(); return { x: (e.clientX - f.x) / f.k, y: (e.clientY - f.y) / f.k }; };
 const px = n => n / visible().k;                                             // screen px → picture px, so targets are finger-sized on a small screen
 const tagAt = s => { const up = s.b.x - s.a.x > 0 ? 1 : -1, nx = (s.b.y - s.a.y) / s.len * up, ny = -(s.b.x - s.a.x) / s.len * up; return { x: (s.a.x + s.b.x) / 2 + nx * px(34), y: (s.a.y + s.b.y) / 2 + ny * px(34) }; };
+/* A small credit: in every recorded video, and on a computer also on the screen, so a screen recording has it too. The phone screen stays clean. */
+const MARK = '@omartamimi.ai';
+if (Q.has('mark')) store.set('airMark', Q.get('mark')); const marked = store.get('airMark') !== '0';
+function credit(c, x, y, size) {
+  c.save(); c.font = `600 ${size}px -apple-system,system-ui,"Segoe UI",sans-serif`; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.direction = 'ltr'; c.shadowColor = 'rgba(0,0,0,.75)'; c.shadowBlur = size * .26; c.fillStyle = 'rgba(255,255,255,.82)'; c.fillText(MARK, x, y); c.restore();
+}
 function drawView(t) {
   const k = view.width / VW, band = stage.height > stage.width && VW > VH; w.setTransform(k, 0, 0, k, 0, 0); w.drawImage(stage, 0, band ? 639 * stage.width / 1080 : 0, stage.width, band ? 607.5 * stage.width / 1080 : stage.height, 0, 0, VW, VH);
   if (S.mouse) for (const s of S.strings) { const p = tagAt(s), r = px(17); w.fillStyle = 'rgba(12,15,17,.82)'; w.beginPath(); w.arc(p.x, p.y, r, 0, 7); w.fill(); w.strokeStyle = 'rgba(255,255,255,.4)'; w.lineWidth = px(1.2); w.stroke(); icon2d(w, s.inst, p.x, p.y, r * 1.25, '#fff'); }
   else if (landmarker) drawAir(t);
+  if (marked && !LITE) credit(w, 24, VH > VW ? VH * .775 : VH - 24, 23);
 }
 const small = () => matchMedia('(hover:none) and (pointer:coarse)').matches;
 function layout() {
@@ -821,11 +828,16 @@ function lateSound() { const ms = Math.round((audio.ctx.outputLatency || 0) * 10
 let rec = null, counting = false;
 /* The recorded picture: a copy of the stage, recDelay seconds old, sent on a steady 30 fps beat so the file is easy to cut. */
 const film = document.createElement('canvas'), filmG = film.getContext('2d', { alpha: false }), SHOTS = Array.from({ length: 8 }, () => ({ c: document.createElement('canvas'), t: 0 })); let shot = 0, beatT = 0, filmTrack = null;
+function expose(src) {
+  filmG.drawImage(src, 0, 0); if (!marked) return; const W = film.width, H = film.height, u = Math.min(W, H) / 1080, band = VW > VH && H > W;
+  const y = band ? 1246.5 * W / 1080 - 26 * u : H > W ? H * .775 : H - 34 * u;       // inside the picture; on a tall video above the place where apps put the caption
+  credit(filmG, 34 * u, y, 31 * u);
+}
 function tape(t) {
   if (t - SHOTS[(shot + 7) % 8].t > 0.0145) { const s = SHOTS[shot]; s.c.getContext('2d', { alpha: false }).drawImage(stage, 0, 0); s.t = t; shot = (shot + 1) % 8; }
   if (t < beatT - 0.006) return; beatT = Math.max(beatT + 1 / 30, t - 1 / 60);
   let best = null; for (const s of SHOTS) if (t - s.t >= CFG.recDelay - 0.004 && (!best || s.t > best.t)) best = s;
-  if (best?.t) filmG.drawImage(best.c, 0, 0);
+  if (best?.t) expose(best.c);
   filmTrack.requestFrame?.();
 }
 let takeFile = null;
@@ -833,7 +845,7 @@ async function toggleRec() {
   if (rec) { rec.stop(); return; } if (counting || $('#rec').disabled) return;
   sheet(null); counting = true; coach(); for (const n of [3, 2, 1]) { $('#count').textContent = n; await new Promise(r => setTimeout(r, 800)); } $('#count').textContent = ''; counting = false; resetTune(); S.log = []; recStart = now(); stepAt = 0;
   const type = ['video/mp4;codecs=avc1.640033,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t));
-  for (const c of [film, ...SHOTS.map(s => s.c)]) { c.width = stage.width; c.height = stage.height; } for (const s of SHOTS) s.t = 0; beatT = 0; filmG.drawImage(stage, 0, 0);
+  for (const c of [film, ...SHOTS.map(s => s.c)]) { c.width = stage.width; c.height = stage.height; } for (const s of SHOTS) s.t = 0; beatT = 0; expose(stage);
   const st = film.captureStream(filmG && 'CanvasCaptureMediaStreamTrack' in window && CanvasCaptureMediaStreamTrack.prototype.requestFrame ? 0 : 30); filmTrack = st.getVideoTracks()[0]; audio.rec.stream.getAudioTracks().forEach(t => st.addTrack(t)); const parts = [];
   rec = new MediaRecorder(st, { mimeType: type, videoBitsPerSecond: LITE ? 8e6 : 16e6, audioBitsPerSecond: 256e3, videoKeyFrameIntervalDuration: 500 });
   rec.ondataavailable = e => e.data.size && parts.push(e.data);
